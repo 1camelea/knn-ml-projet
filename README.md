@@ -1,5 +1,7 @@
 # 🎯 Classification Interactive avec K-Nearest Neighbors (KNN)
 
+🌐 **Application interactive en ligne :** [https://knn-ml-projet.streamlit.app/](https://knn-ml-projet.streamlit.app/)
+
 Ce projet implémente et explore l'algorithme de classification **K-Nearest Neighbors (KNN)** sur les jeux de données classiques **Iris** et **Wine**. Il met en évidence l'impact crucial du prétraitement des données (normalisation) et du choix des hyperparamètres sur les performances du modèle, à travers une architecture modulaire et une application web interactive **Streamlit**.
 
 ## 📁 Structure du projet
