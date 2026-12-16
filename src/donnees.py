@@ -3,6 +3,11 @@ import numpy as np
 from sklearn.datasets import load_iris, load_wine
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
+import streamlit as st
+
+@st.cache_data
+def charger_donnees_cache(nom_dataset):
+    return charger_donnees(nom_dataset)
 
 
 def charger_donnees(nom_dataset="iris"):
