@@ -1,3 +1,9 @@
+try:
+    import streamlit as st
+    cache_fn = st.cache_data
+except Exception:
+    cache_fn = lambda f: f
+
 import pandas as pd
 import numpy as np
 from sklearn.datasets import load_iris, load_wine
@@ -10,6 +16,7 @@ def charger_donnees_cache(nom_dataset):
     return charger_donnees(nom_dataset)
 
 
+@cache_fn
 def charger_donnees(nom_dataset="iris"):
     """
     Charge le jeu de données 'iris' ou 'wine' depuis scikit-learn.
@@ -44,6 +51,7 @@ def explorer_donnees(X, y, noms_classes):
     }
 
 
+@cache_fn
 def preparer_donnees(X, y, test_size=0.2, normalisation="aucune", random_state=42):
     """
     Sépare les données en train/test avec random_state fixé (stratifié),
