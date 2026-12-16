@@ -71,4 +71,5 @@ L'interface s'ouvrira automatiquement dans votre navigateur à l'adresse `http:/
 Sur le jeu de données **Wine** (découpage 80/20, $k = 5$, distance euclidienne) :
 * **Sans normalisation (`aucune`)** : ~69,44 % d'accuracy (les variables à forte amplitude comme la proline dominent le calcul des distances).
 * **Avec standardisation (`zscore`)** : **97,22 % d'accuracy** (toutes les variables contribuent équitablement au calcul de proximité).
+
 **Binôme :** ARIRI Camelea & BOUJADI Ihssane | **Module :** Machine Learning - Professeure Imane LMATI
