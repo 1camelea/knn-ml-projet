@@ -1,3 +1,8 @@
+import sys
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+
 import streamlit as st
 import pandas as pd
 
@@ -7,6 +12,11 @@ from src.visualisation import (
     tracer_matrice_confusion,
     tracer_evolution_k,
     tracer_frontieres_decision,
+)
+from src.evaluation import (
+    comparer_scratch_vs_sklearn,
+    comparer_normalisations,
+    validation_croisee_knn,
 )
 
 st.set_page_config(page_title="Exploration KNN", page_icon="🎯", layout="wide")
@@ -51,8 +61,13 @@ modele = entrainer_knn(X_train, y_train, k=k, metric=metric, weights=weights)
 resultats = evaluer_modele(modele, X_test, y_test, noms_classes)
 
 # --- ONGLETS DE L'INTERFACE ---
-tab1, tab2, tab3 = st.tabs(
-    ["📊 Performances & Matrice", "📈 Optimisation de k", "🗂️ Exploration des données"]
+tab1, tab2, tab3, tab4 = st.tabs(
+    [
+        "📊 Performances & Matrice",
+        "📈 Optimisation de k",
+        "🗂️ Exploration des données",
+        "⚖️ Comparaisons & Scratch",
+    ]
 )
 
 with tab1:
@@ -96,7 +111,9 @@ with tab2:
 with tab3:
     st.subheader(f"Aperçu du jeu de données : {dataset_nom.capitalize()}")
     c1, c2 = st.columns(2)
-    c1.write(f"**Dimensions :** {infos_explo['dimensions'][0]} lignes × {infos_explo['dimensions'][1]} colonnes")
+    c1.write(
+        f"**Dimensions :** {infos_explo['dimensions'][0]} lignes × {infos_explo['dimensions'][1]} colonnes"
+    )
     c2.write(f"**Valeurs manquantes :** {infos_explo['valeurs_manquantes']}")
 
     st.write("**Répartition des classes :**")
@@ -104,3 +121,52 @@ with tab3:
 
     st.write("**Statistiques descriptives (avant normalisation) :**")
     st.dataframe(infos_explo["statistiques"], use_container_width=True)
+
+with tab4:
+    st.subheader("🥊 Duel : KNN Scratch (NumPy) vs Scikit-Learn")
+    comp_impl = comparer_scratch_vs_sklearn(
+        X_train, X_test, y_train, y_test, k=k, metric=metric
+    )
+
+    c_s1, c_s2, c_s3 = st.columns(3)
+    c_s1.metric(
+        "Accuracy KNN Scratch",
+        f"{comp_impl['accuracy_scratch'] * 100:.2f} %",
+        f"{comp_impl['temps_scratch_ms']} ms",
+    )
+    c_s2.metric(
+        "Accuracy Scikit-Learn",
+        f"{comp_impl['accuracy_sklearn'] * 100:.2f} %",
+        f"{comp_impl['temps_sklearn_ms']} ms",
+    )
+    c_s3.metric(
+        "Taux d'accord des prédictions",
+        f"{comp_impl['taux_accord_predictions'] * 100:.1f} %",
+    )
+
+    st.divider()
+    col_comp1, col_comp2 = st.columns(2)
+
+    with col_comp1:
+        st.subheader("📏 Impact de la normalisation")
+        df_norm = comparer_normalisations(X, y, k=k, metric=metric, weights=weights)
+        st.dataframe(df_norm, use_container_width=True, hide_index=True)
+        st.bar_chart(df_norm.set_index("normalisation")["accuracy_test"])
+
+    with col_comp2:
+        st.subheader("🔄 Validation croisée (5-Fold)")
+        cv_res = validation_croisee_knn(
+            X, y, k=k, normalisation=normalisation, n_splits=5, metric=metric
+        )
+        st.metric(
+            "Accuracy moyenne (5-Fold)",
+            f"{cv_res['moyenne'] * 100:.2f} %",
+            f"± {cv_res['ecart_type'] * 100:.2f} %",
+        )
+        df_folds = pd.DataFrame(
+            {
+                "Fold": [f"Fold {i+1}" for i in range(len(cv_res["scores_folds"]))],
+                "Accuracy": cv_res["scores_folds"],
+            }
+        )
+        st.dataframe(df_folds, use_container_width=True, hide_index=True)
